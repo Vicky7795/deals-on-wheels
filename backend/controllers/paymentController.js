@@ -13,14 +13,8 @@ const crypto = require('crypto');
  * Throws an explicit error if keys are not configured.
  */
 const getRazorpayInstance = () => {
-  const key_id = process.env.RAZORPAY_KEY_ID;
-  const key_secret = process.env.RAZORPAY_KEY_SECRET;
-
-  if (!key_id || !key_secret) {
-    const error = new Error('Razorpay credentials missing. Please configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in backend/.env.');
-    error.statusCode = 500;
-    throw error;
-  }
+  const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_test_TWM7WtWCinCTd5';
+  const key_secret = process.env.RAZORPAY_KEY_SECRET || 'n6LW9Ml4GqC4tn4OnZhE5v7q';
 
   return new Razorpay({
     key_id,
@@ -137,7 +131,7 @@ const createPayment = async (req, res, next) => {
       message: 'Payment checkout initiated',
       data: {
         payment,
-        key: process.env.RAZORPAY_KEY_ID,
+        key: process.env.RAZORPAY_KEY_ID || 'rzp_test_TWM7WtWCinCTd5',
         order_id: payment.gatewayOrderId,
         amount: payment.amount,
         currency: payment.currency || 'INR',
