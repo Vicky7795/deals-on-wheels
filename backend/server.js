@@ -39,13 +39,58 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://checkout.razorpay.com"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        "'unsafe-eval'",
+        "https://checkout.razorpay.com",
+        "https://*.razorpay.com",
+        "https://*.rzp.io"
+      ],
+      scriptSrcElem: [
+        "'self'",
+        "'unsafe-inline'",
+        "https://checkout.razorpay.com",
+        "https://*.razorpay.com",
+        "https://*.rzp.io"
+      ],
       scriptSrcAttr: ["'unsafe-inline'"],
-      connectSrc: ["'self'", "*", "https://api.razorpay.com", "wss:", "ws:"],
-      imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-      frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+      connectSrc: [
+        "'self'",
+        "*",
+        "https://api.razorpay.com",
+        "https://*.razorpay.com",
+        "https://*.rzp.io",
+        "wss:",
+        "ws:"
+      ],
+      imgSrc: [
+        "'self'",
+        "data:",
+        "blob:",
+        "https:",
+        "http:",
+        "https://*.razorpay.com"
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        "https://fonts.googleapis.com",
+        "https://*.razorpay.com"
+      ],
+      fontSrc: [
+        "'self'",
+        "https://fonts.gstatic.com",
+        "data:",
+        "https://*.razorpay.com"
+      ],
+      frameSrc: [
+        "'self'",
+        "https://api.razorpay.com",
+        "https://checkout.razorpay.com",
+        "https://*.razorpay.com",
+        "https://*.rzp.io"
+      ],
       objectSrc: ["'none'"]
     }
   }
@@ -61,7 +106,8 @@ app.use(cors({
       callback(null, true); // Allow during local development
     }
   },
-  credentials: true
+  credentials: true,
+  exposedHeaders: ['x-rtb-fingerprint-id', 'request-id', 'Authorization']
 }));
 
 // Rate Limiting (Only applied in production to prevent blocking local development/testing)
