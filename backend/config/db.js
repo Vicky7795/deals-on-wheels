@@ -16,6 +16,27 @@ const connectDB = async () => {
       console.log(`Migrated ${migrated.modifiedCount} legacy users to the unified 'user' role.`);
     }
 
+    // Ensure default admin user exists (especially on fresh deployment)
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@dealsonwheels.com').toLowerCase();
+    const adminPasswordRaw = process.env.ADMIN_PASSWORD || 'Password123';
+    const adminExists = await User.findOne({ email: adminEmail });
+    if (!adminExists) {
+      const bcrypt = require('bcryptjs');
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(adminPasswordRaw, salt);
+      await User.create({
+        name: 'Marketplace Admin',
+        email: adminEmail,
+        phone: '9999999999',
+        password: hashedPassword,
+        role: 'admin',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        accountStatus: 'active'
+      });
+      console.log(`Auto-seeded Admin user: ${adminEmail}`);
+    }
+
     // Ensure default categories exist (especially important after production deployment)
     const Category = require('../models/Category');
     const catCount = await Category.countDocuments();
