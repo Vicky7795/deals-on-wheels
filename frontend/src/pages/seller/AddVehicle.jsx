@@ -6,6 +6,14 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import api from '../../services/api';
 import { Car, Plus, Trash2, Upload, CheckCircle, Image as ImageIcon } from 'lucide-react';
 
+const DEFAULT_CATEGORIES = [
+  { name: 'Bike', description: 'Motorcycles, scooters, and cruise bikes' },
+  { name: 'Car', description: 'Sedans, Hatchbacks, Coupes, and convertibles' },
+  { name: 'Commercial Vehicle', description: 'Trucks, cargo vans, and loaders' },
+  { name: 'Electric Vehicle', description: 'Battery electric passenger vehicles' },
+  { name: 'SUV', description: 'Sports Utility Vehicles and crossovers' }
+];
+
 const AddVehicle = () => {
   const navigate = useNavigate();
 
@@ -29,7 +37,7 @@ const AddVehicle = () => {
     vinNumber: ''
   });
 
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [imageUrls, setImageUrls] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -48,7 +56,7 @@ const AddVehicle = () => {
     const fetchCats = async () => {
       try {
         const res = await api.get('/vehicles/categories');
-        if (res.data.success) {
+        if (res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
           setCategories(res.data.data);
         }
       } catch (err) {
@@ -60,6 +68,16 @@ const AddVehicle = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCategoryChange = (e) => {
+    const selectedVal = e.target.value;
+    const matched = categories.find(c => (c._id && c._id === selectedVal) || c.name === selectedVal);
+    setFormData(prev => ({
+      ...prev,
+      categoryId: matched?._id || selectedVal,
+      vehicleType: matched?.name || selectedVal || prev.vehicleType
+    }));
   };
 
   const handleAddImageUrl = () => {
@@ -256,12 +274,14 @@ const AddVehicle = () => {
                   name="categoryId"
                   required
                   value={formData.categoryId}
-                  onChange={handleChange}
+                  onChange={handleCategoryChange}
                   className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select Category</option>
-                  {categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>{cat.name}</option>
+                  {categories.map((cat, idx) => (
+                    <option key={cat._id || cat.name || idx} value={cat._id || cat.name}>
+                      {cat.name}
+                    </option>
                   ))}
                 </select>
               </div>

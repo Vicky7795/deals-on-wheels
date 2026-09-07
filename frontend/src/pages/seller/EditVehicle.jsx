@@ -7,6 +7,14 @@ import Button from '../../components/common/Button';
 import api from '../../services/api';
 import { Edit3, CheckCircle, Upload, Trash2 } from 'lucide-react';
 
+const DEFAULT_CATEGORIES = [
+  { name: 'Bike', description: 'Motorcycles, scooters, and cruise bikes' },
+  { name: 'Car', description: 'Sedans, Hatchbacks, Coupes, and convertibles' },
+  { name: 'Commercial Vehicle', description: 'Trucks, cargo vans, and loaders' },
+  { name: 'Electric Vehicle', description: 'Battery electric passenger vehicles' },
+  { name: 'SUV', description: 'Sports Utility Vehicles and crossovers' }
+];
+
 const EditVehicle = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -17,7 +25,7 @@ const EditVehicle = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [imageUrls, setImageUrls] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -38,7 +46,7 @@ const EditVehicle = () => {
       try {
         // Fetch Categories
         const catRes = await api.get('/vehicles/categories');
-        if (catRes.data.success) {
+        if (catRes.data.success && Array.isArray(catRes.data.data) && catRes.data.data.length > 0) {
           setCategories(catRes.data.data);
         }
 
@@ -79,6 +87,16 @@ const EditVehicle = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCategoryChange = (e) => {
+    const selectedVal = e.target.value;
+    const matched = categories.find(c => (c._id && c._id === selectedVal) || c.name === selectedVal);
+    setFormData(prev => ({
+      ...prev,
+      categoryId: matched?._id || selectedVal,
+      vehicleType: matched?.name || selectedVal || prev.vehicleType
+    }));
   };
 
   const handleAddImageUrl = () => {
@@ -264,17 +282,19 @@ const EditVehicle = () => {
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Category *</label>
                   <select
-                    name="categoryId"
-                    required
-                    value={formData.categoryId}
-                    onChange={handleChange}
-                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((cat) => (
-                      <option key={cat._id} value={cat._id}>{cat.name}</option>
-                    ))}
-                  </select>
+                  name="categoryId"
+                  required
+                  value={formData.categoryId || ''}
+                  onChange={handleCategoryChange}
+                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+                >
+                  <option value="">Select Category</option>
+                  {categories.map((cat, idx) => (
+                    <option key={cat._id || cat.name || idx} value={cat._id || cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
                 </div>
 
                 <div>

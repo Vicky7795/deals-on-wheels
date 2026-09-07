@@ -304,7 +304,7 @@ const createVehicle = async (req, res, next) => {
       state,
       images: imageList,
       registrationNumber,
-      categoryId: categoryId || null,
+      categoryId: (categoryId && require('mongoose').Types.ObjectId.isValid(categoryId)) ? categoryId : null,
       vinNumber: vinNumber || '',
       rcDocument,
       insuranceDocument,
@@ -449,7 +449,9 @@ const updateVehicle = async (req, res, next) => {
     vehicle.pucDocument = pucDocument;
     vehicle.additionalDocument = additionalDocument;
     
-    if (categoryId) vehicle.categoryId = categoryId;
+    if (categoryId !== undefined) {
+      vehicle.categoryId = (categoryId && require('mongoose').Types.ObjectId.isValid(categoryId)) ? categoryId : null;
+    }
     if (status && ['available', 'reserved', 'sold'].includes(status)) {
       vehicle.status = status;
     }

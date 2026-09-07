@@ -573,7 +573,22 @@ const updateReportStatus = async (req, res, next) => {
 // @access  Private (Admin or Public)
 const getCategories = async (req, res, next) => {
   try {
-    const categories = await Category.find().sort({ name: 1 });
+    let categories = await Category.find().sort({ name: 1 });
+    if (!categories || categories.length === 0) {
+      const defaultCategories = [
+        { name: 'Bike', description: 'Motorcycles, scooters, and cruise bikes' },
+        { name: 'Car', description: 'Sedans, Hatchbacks, Coupes, and convertibles' },
+        { name: 'Commercial Vehicle', description: 'Trucks, cargo vans, and loaders' },
+        { name: 'Electric Vehicle', description: 'Battery electric passenger vehicles' },
+        { name: 'SUV', description: 'Sports Utility Vehicles and crossovers' }
+      ];
+      try {
+        await Category.insertMany(defaultCategories, { ordered: false });
+      } catch (err) {
+        // Ignore duplicate key errors if concurrent requests
+      }
+      categories = await Category.find().sort({ name: 1 });
+    }
     res.status(200).json({
       success: true,
       data: categories

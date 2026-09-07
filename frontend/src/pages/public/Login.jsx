@@ -119,26 +119,6 @@ const Login = () => {
           </button>
         </div>
 
-        {/* Demo Credentials Box */}
-        <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 text-xs text-gray-600 space-y-1">
-          <p className="font-bold text-gray-800">Demo Accounts (Password: <code className="bg-gray-200 px-1 rounded">Password123</code>):</p>
-          <div className="grid grid-cols-2 gap-1 pt-1 text-[11px]">
-            <button
-              type="button"
-              onClick={() => { setEmail('buyer1@example.com'); setPassword('Password123'); }}
-              className="text-left font-medium text-blue-600 hover:underline"
-            >
-              • Buyer Demo 1
-            </button>
-            <button
-              type="button"
-              onClick={() => { setEmail('seller1@example.com'); setPassword('Password123'); }}
-              className="text-left font-medium text-blue-600 hover:underline"
-            >
-              • Seller Demo 1
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
