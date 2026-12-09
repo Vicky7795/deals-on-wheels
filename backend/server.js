@@ -35,6 +35,7 @@ const app = express();
 // Security Middlewares
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
   crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: {
     directives: {
@@ -59,6 +60,7 @@ app.use(helmet({
         "'self'",
         "*",
         "https://api.razorpay.com",
+        "https://lumberjack.razorpay.com",
         "https://*.razorpay.com",
         "https://*.rzp.io",
         "wss:",

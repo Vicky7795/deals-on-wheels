@@ -139,7 +139,17 @@ const ConfirmPurchase = () => {
 
       const rzp = new window.Razorpay(options);
       rzp.on('payment.failed', function (response) {
-        setError(response.error?.description || 'Payment failed. Please try again with a valid test card or payment method.');
+        const err = response.error || {};
+        console.error('Razorpay payment failed:', {
+          code: err.code,
+          description: err.description,
+          source: err.source,
+          step: err.step,
+          reason: err.reason,
+          metadata: err.metadata
+        });
+        const detail = err.description || err.reason || 'Payment failed. Please try again.';
+        setError(err.code ? `${detail} (${err.code})` : detail);
         setPurchasing(false);
       });
       rzp.open();

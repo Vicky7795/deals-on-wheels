@@ -13,8 +13,12 @@ const crypto = require('crypto');
  * Throws an explicit error if keys are not configured.
  */
 const getRazorpayInstance = () => {
-  const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_test_TWM7WtWCinCTd5';
-  const key_secret = process.env.RAZORPAY_KEY_SECRET || 'n6LW9Ml4GqC4tn4OnZhE5v7q';
+  const key_id = process.env.RAZORPAY_KEY_ID;
+  const key_secret = process.env.RAZORPAY_KEY_SECRET;
+
+  if (!key_id || !key_secret) {
+    throw new Error('Razorpay API key credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are not configured.');
+  }
 
   return new Razorpay({
     key_id,
@@ -131,7 +135,7 @@ const createPayment = async (req, res, next) => {
       message: 'Payment checkout initiated',
       data: {
         payment,
-        key: process.env.RAZORPAY_KEY_ID || 'rzp_test_TWM7WtWCinCTd5',
+        key: process.env.RAZORPAY_KEY_ID,
         order_id: payment.gatewayOrderId,
         amount: payment.amount,
         currency: payment.currency || 'INR',
@@ -222,6 +226,7 @@ const verifyPayment = async (req, res, next) => {
     // 2. Server-side Cryptographic Signature Verification
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keySecret) {
+      console.error('Razorpay verification failed: RAZORPAY_KEY_SECRET is not configured on the server.');
       return res.status(500).json({
         success: false,
         message: 'Razorpay secret key is not configured on the server.'
@@ -233,7 +238,17 @@ const verifyPayment = async (req, res, next) => {
       .update(`${gatewayOrderId}|${gatewayPaymentId}`)
       .digest('hex');
 
-    if (generatedSignature !== gatewaySignature) {
+    const expectedBuf = Buffer.from(generatedSignature, 'utf8');
+    const receivedBuf = Buffer.from(String(gatewaySignature), 'utf8');
+    const isSignatureValid =
+      expectedBuf.length === receivedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+    if (!isSignatureValid) {
+      console.error('Razorpay verification failed: signature mismatch', {
+        gatewayOrderId,
+        gatewayPaymentId
+      });
       payment.status = 'failed';
       await payment.save();
       return res.status(400).json({ success: false, message: 'Invalid payment signature. Verification failed.' });
@@ -243,6 +258,14 @@ const verifyPayment = async (req, res, next) => {
     const razorpay = getRazorpayInstance();
     const rzpPayment = await razorpay.payments.fetch(gatewayPaymentId);
     if (!rzpPayment || (rzpPayment.status !== 'captured' && rzpPayment.status !== 'authorized')) {
+      console.error('Razorpay verification failed: invalid payment status', {
+        gatewayOrderId,
+        gatewayPaymentId,
+        status: rzpPayment ? rzpPayment.status : 'unknown',
+        errorCode: rzpPayment?.error_code,
+        errorDescription: rzpPayment?.error_description,
+        errorReason: rzpPayment?.error_reason
+      });
       payment.status = 'failed';
       await payment.save();
       return res.status(400).json({ success: false, message: `Razorpay payment is in an invalid state: ${rzpPayment ? rzpPayment.status : 'unknown'}` });
@@ -251,6 +274,12 @@ const verifyPayment = async (req, res, next) => {
     // Validate paid amount in paise matches expected amount in paise
     const expectedAmountInPaise = Math.round(payment.amount * 100);
     if (rzpPayment.amount !== expectedAmountInPaise) {
+      console.error('Razorpay verification failed: amount mismatch', {
+        gatewayOrderId,
+        gatewayPaymentId,
+        expectedAmountInPaise,
+        actualAmountInPaise: rzpPayment.amount
+      });
       payment.status = 'failed';
       await payment.save();
       return res.status(400).json({ success: false, message: 'Payment amount mismatch verification error.' });
@@ -365,7 +394,13 @@ const verifyPayment = async (req, res, next) => {
       }
     });
   } catch (error) {
-    if (error.statusCode === 401 || error.message.includes('Unauthorized') || error.message.includes('API key') || error.message.includes('auth')) {
+    const errMsg = error?.message || error?.error?.description || 'Unknown verification error';
+    console.error('Razorpay verification error:', {
+      statusCode: error?.statusCode,
+      message: errMsg,
+      code: error?.error?.code
+    });
+    if (error?.statusCode === 401 || errMsg.includes('Unauthorized') || errMsg.includes('API key') || errMsg.includes('auth')) {
       return res.status(400).json({
         success: false,
         message: 'Razorpay authentication failed during verification. Please configure valid credentials in backend/.env.'
