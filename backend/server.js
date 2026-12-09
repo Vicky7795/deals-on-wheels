@@ -110,6 +110,11 @@ app.use(cors({
   exposedHeaders: ['x-rtb-fingerprint-id', 'request-id', 'Authorization']
 }));
 
+// Health check endpoint (before rate limiter so keep-alive/health pings never get rate-limited)
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok', time: new Date().toISOString() });
+});
+
 // Rate Limiting (Only applied in production to prevent blocking local development/testing)
 if (process.env.NODE_ENV === 'production') {
   const limiter = rateLimit({
@@ -138,14 +143,6 @@ app.use(morgan('dev'));
 // Static folder guard for uploaded files
 const documentGuard = require('./middleware/documentGuard');
 app.get('/uploads/:filename', documentGuard);
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Deals on Wheels API Server is running smoothly'
-  });
-});
 
 // API Routes
 app.use('/api/auth', require('./routes/authRoutes'));
@@ -176,9 +173,24 @@ const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 initSocket(server, allowedOrigins);
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode (Socket.io Real-time Enabled)`);
 });
+
+if (process.env.NODE_ENV === 'production') {
+  const SELF_URL = process.env.RENDER_EXTERNAL_URL || process.env.CLIENT_URL;
+  if (SELF_URL) {
+    const KEEP_ALIVE_MS = 10 * 60 * 1000;
+    setInterval(async () => {
+      try {
+        const response = await fetch(`${SELF_URL.replace(/\/$/, '')}/api/health`);
+        console.log(`Keep-alive ping: ${response.status}`);
+      } catch (error) {
+        console.log(`Keep-alive ping failed: ${error.message}`);
+      }
+    }, KEEP_ALIVE_MS);
+  }
+}
 
 
 // Handle unhandled promise rejections

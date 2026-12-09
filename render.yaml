@@ -1,16 +1,14 @@
 services:
-  # Full-Stack Web Service (Express + React Frontend)
   - type: web
     name: deals-on-wheels
     env: node
     plan: free
     buildCommand: npm run install:all && npm run build
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 10000
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
