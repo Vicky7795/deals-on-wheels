@@ -1,19 +1,23 @@
 import axios from 'axios';
+import { API_BASE } from '../config';
+import { startPendingRequest, endPendingRequest } from './coldStartStore';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json'
   }
 });
 
-// Request interceptor to attach JWT authorization token
+// Request interceptor to attach JWT authorization token and track pending requests
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    config.__coldStartReqId = startPendingRequest();
     return config;
   },
   (error) => Promise.reject(error)
@@ -21,8 +25,20 @@ api.interceptors.request.use(
 
 // Response interceptor for unified error formatting
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config && response.config.__coldStartReqId !== undefined) {
+      endPendingRequest(response.config.__coldStartReqId);
+      response.config.__coldStartReqId = undefined;
+    }
+    return response;
+  },
   (error) => {
+    if (error.config && error.config.__coldStartReqId !== undefined) {
+      endPendingRequest(error.config.__coldStartReqId);
+      error.config.__coldStartReqId = undefined;
+    } else if (!error.config) {
+      endPendingRequest();
+    }
     if (error.response && error.response.status === 401) {
       const url = error.config?.url || '';
       // Don't log out if the 401 came from a payment or admin route

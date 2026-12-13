@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const dotenv = require('dotenv');
@@ -31,6 +32,9 @@ if (!keyId || !keySecret || keyId === 'rzp_test_placeholder_key_id' || keySecret
 connectDB();
 
 const app = express();
+
+// Trust first reverse proxy hop (required on Render for express-rate-limit)
+app.set('trust proxy', 1);
 
 // Security Middlewares
 app.use(helmet({
@@ -99,22 +103,34 @@ app.use(helmet({
 }));
 
 // CORS Configuration
-const allowedOrigins = [process.env.CLIENT_URL || 'http://localhost:5173', 'http://127.0.0.1:5173'];
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const devOrigins = process.env.NODE_ENV !== 'production'
+  ? ['http://localhost:5173', 'http://127.0.0.1:5173']
+  : [];
+
+const allowedOrigins = [...new Set([...envOrigins, ...devOrigins])];
+
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
       callback(null, true);
     } else {
-      callback(null, true); // Allow during local development
+      callback(null, false);
     }
   },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
   exposedHeaders: ['x-rtb-fingerprint-id', 'request-id', 'Authorization']
 }));
 
-// Health check endpoint (before rate limiter so keep-alive/health pings never get rate-limited)
+// Health check endpoint (before rate limiter and auth, without DB access)
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok', time: new Date().toISOString() });
+  res.status(200).json({ status: 'ok' });
 });
 
 // Rate Limiting (Only applied in production to prevent blocking local development/testing)
@@ -158,13 +174,27 @@ app.use('/api/payments', require('./routes/paymentRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 
-// Serve static frontend assets in production mode
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/dist')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend', 'dist', 'index.html'));
+// Serve static frontend assets only when frontend/dist exists on disk (e.g., Docker/local monolith)
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+const hasFrontendDist = fs.existsSync(path.join(frontendDistPath, 'index.html'));
+
+if (process.env.NODE_ENV === 'production' && hasFrontendDist) {
+  app.use(express.static(frontendDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) {
+      return next();
+    }
+    return res.sendFile(path.resolve(frontendDistPath, 'index.html'));
   });
 }
+
+// JSON 404 handler for unmatched routes (and all unknown routes in API-only mode)
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`
+  });
+});
 
 // Centralized Error Handler
 app.use(errorHandler);
@@ -179,19 +209,16 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode (Socket.io Real-time Enabled)`);
 });
 
-if (process.env.NODE_ENV === 'production') {
-  const SELF_URL = process.env.RENDER_EXTERNAL_URL || process.env.CLIENT_URL;
-  if (SELF_URL) {
-    const KEEP_ALIVE_MS = 10 * 60 * 1000;
-    setInterval(async () => {
-      try {
-        const response = await fetch(`${SELF_URL.replace(/\/$/, '')}/api/health`);
-        console.log(`Keep-alive ping: ${response.status}`);
-      } catch (error) {
-        console.log(`Keep-alive ping failed: ${error.message}`);
-      }
-    }, KEEP_ALIVE_MS);
-  }
+if (process.env.NODE_ENV === 'production' && process.env.RENDER_EXTERNAL_URL) {
+  const healthUrl = `${process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '')}/api/health`;
+  const KEEP_ALIVE_MS = 10 * 60 * 1000;
+  setInterval(async () => {
+    try {
+      await fetch(healthUrl);
+    } catch {
+      // Swallow keep-alive errors
+    }
+  }, KEEP_ALIVE_MS).unref();
 }
 
 

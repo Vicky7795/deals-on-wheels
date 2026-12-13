@@ -7,6 +7,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import api from '../../services/api';
+import { resolveMediaUrl } from '../../config';
 import { Car, PlusCircle, Edit3, Trash2, CheckCircle, Eye } from 'lucide-react';
 
 const SellerVehicles = () => {
@@ -123,7 +124,7 @@ const SellerVehicles = () => {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <img
-                            src={veh.images?.[0] || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80'}
+                            src={resolveMediaUrl(veh.images?.[0], 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80')}
                             alt={veh.title}
                             className="w-14 h-10 object-cover rounded-lg border border-gray-200"
                           />

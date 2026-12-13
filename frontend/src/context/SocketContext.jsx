@@ -11,7 +11,8 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     if (isAuthenticated && user?._id) {
-      const socketInstance = io('/', {
+      const socketUrl = (import.meta.env.VITE_SOCKET_URL || '').trim().replace(/\/+$/, '') || window.location.origin;
+      const socketInstance = io(socketUrl, {
         transports: ['websocket', 'polling']
       });
 

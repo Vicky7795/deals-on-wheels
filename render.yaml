@@ -1,10 +1,13 @@
+# If Render assigns a different URL (name taken), update CLIENT_URL and VITE_API_URL to the real URLs.
+# Also update VITE_SOCKET_URL if the backend URL changes.
 services:
   - type: web
     name: deals-on-wheels
-    env: node
+    runtime: node
     plan: free
-    buildCommand: npm run install:all && npm run build
-    startCommand: npm start
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -14,8 +17,24 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        value: https://deals-on-wheels.onrender.com
+        value: https://deals-on-wheels-web.onrender.com
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
+
+  - type: web
+    runtime: static
+    name: deals-on-wheels-web
+    rootDir: frontend
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://deals-on-wheels.onrender.com/api
+      - key: VITE_SOCKET_URL
+        value: https://deals-on-wheels.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

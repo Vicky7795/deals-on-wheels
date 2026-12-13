@@ -6,6 +6,7 @@ import EmptyState from '../components/common/EmptyState';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import api from '../services/api';
+import { resolveMediaUrl } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { MessageSquare, Calendar, MapPin, User, CheckCircle, Clock, Send } from 'lucide-react';
 
@@ -143,7 +144,7 @@ const Inquiries = () => {
                       <div className="flex items-center gap-3">
                         {veh?.images?.[0] && (
                           <img
-                            src={veh.images[0]}
+                            src={resolveMediaUrl(veh.images[0])}
                             alt={veh.title}
                             className="w-12 h-12 object-cover rounded-xl border border-gray-200"
                           />

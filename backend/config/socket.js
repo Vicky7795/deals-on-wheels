@@ -2,11 +2,12 @@ const { Server } = require('socket.io');
 
 let io = null;
 
-const initSocket = (httpServer, allowedOrigins) => {
+const initSocket = (httpServer, allowedOrigins = []) => {
   io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins || '*',
-      methods: ['GET', 'POST'],
+      origin: allowedOrigins,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Authorization', 'Content-Type'],
       credentials: true
     }
   });

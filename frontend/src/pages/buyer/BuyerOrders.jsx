@@ -5,6 +5,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
 import Badge from '../../components/common/Badge';
 import api from '../../services/api';
+import { API_BASE } from '../../config';
 import { ShoppingBag, Calendar, MapPin, CheckCircle, ShieldCheck, FileText } from 'lucide-react';
 
 
@@ -118,7 +119,7 @@ const BuyerOrders = () => {
                       </Link>
                       <div className="flex items-center gap-3">
                         <a
-                          href={`/api/orders/${ord._id}/invoice?token=${localStorage.getItem('token')}`}
+                          href={`${API_BASE}/orders/${ord._id}/invoice?token=${localStorage.getItem('token')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700 rounded-lg text-xs font-bold transition-colors"

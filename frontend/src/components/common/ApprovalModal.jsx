@@ -3,6 +3,7 @@ import Modal from './Modal';
 import Button from './Button';
 import LoadingSpinner from './LoadingSpinner';
 import api from '../../services/api';
+import { resolveMediaUrl } from '../../config';
 import { CheckCircle, AlertTriangle, XCircle, FileText, ExternalLink } from 'lucide-react';
 
 const ApprovalModal = ({ isOpen, onClose, vehicleId, vehicleTitle, onActionComplete }) => {
@@ -76,8 +77,10 @@ const ApprovalModal = ({ isOpen, onClose, vehicleId, vehicleTitle, onActionCompl
   const getSecureDocumentUrl = (docPath) => {
     if (!docPath) return '';
     // Append JWT token for documentGuard validation
+    const resolved = resolveMediaUrl(docPath);
     const token = localStorage.getItem('token');
-    return `${docPath}?token=${token}`;
+    const separator = resolved.includes('?') ? '&' : '?';
+    return `${resolved}${separator}token=${token}`;
   };
 
   const renderCheckRow = (title, check) => {

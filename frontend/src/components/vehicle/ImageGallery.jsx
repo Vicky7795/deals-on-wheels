@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { resolveMediaUrl } from '../../config';
 
 const ImageGallery = ({ images = [] }) => {
   const defaultFallback = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80';
-  const imageList = images && images.length > 0 ? images : [defaultFallback];
+  const imageList = images && images.length > 0
+    ? images.map((img) => resolveMediaUrl(img, defaultFallback))
+    : [defaultFallback];
   const [selectedImage, setSelectedImage] = useState(imageList[0]);
+
+  useEffect(() => {
+    setSelectedImage(imageList[0]);
+  }, [images]);
 
   return (
     <div className="space-y-3">

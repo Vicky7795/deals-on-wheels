@@ -5,6 +5,7 @@ import EmptyState from '../../components/common/EmptyState';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import api from '../../services/api';
+import { API_BASE } from '../../config';
 import { ShoppingBag, Calendar, Phone, Mail, CheckCircle, FileText } from 'lucide-react';
 
 
@@ -138,7 +139,7 @@ const SellerOrders = () => {
 
                   <div className="flex justify-between items-center pt-2">
                     <a
-                      href={`/api/orders/${ord._id}/invoice?token=${localStorage.getItem('token')}`}
+                      href={`${API_BASE}/orders/${ord._id}/invoice?token=${localStorage.getItem('token')}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700 rounded-lg text-xs font-bold transition-colors"

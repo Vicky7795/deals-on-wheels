@@ -6,6 +6,7 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import api from '../../services/api';
+import { resolveMediaUrl } from '../../config';
 import { useAuth } from '../../context/AuthContext';
 import { ShoppingBag, ShieldCheck, MapPin, CheckCircle, ArrowLeft, CreditCard } from 'lucide-react';
 
@@ -236,7 +237,7 @@ const ConfirmPurchase = () => {
               <h3 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Vehicle Details</h3>
               <div className="flex items-start gap-4">
                 <img
-                  src={vehicle.images?.[0] || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=80'}
+                  src={resolveMediaUrl(vehicle.images?.[0], 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=80')}
                   alt={vehicle.title}
                   className="w-28 h-20 object-cover rounded-xl border border-gray-200"
                 />

@@ -5,6 +5,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
 import Badge from '../../components/common/Badge';
 import api from '../../services/api';
+import { resolveMediaUrl } from '../../config';
 import { MessageSquare, Calendar, MapPin, User, CheckCircle, Clock } from 'lucide-react';
 
 const BuyerInquiries = () => {
@@ -69,7 +70,7 @@ const BuyerInquiries = () => {
                     <div className="flex items-center gap-3">
                       {veh?.images?.[0] && (
                         <img
-                          src={veh.images[0]}
+                          src={resolveMediaUrl(veh.images[0])}
                           alt={veh.title}
                           className="w-12 h-12 object-cover rounded-xl border border-gray-200"
                         />

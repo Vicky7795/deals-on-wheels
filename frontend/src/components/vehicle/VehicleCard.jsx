@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, MapPin, Gauge, Calendar, Fuel, ShieldCheck } from 'lucide-react';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
+import { resolveMediaUrl } from '../../config';
 
 const VehicleCard = ({ vehicle, isFavorite = false, onToggleFavorite, showFavoriteButton = true }) => {
   const {
@@ -22,9 +23,10 @@ const VehicleCard = ({ vehicle, isFavorite = false, onToggleFavorite, showFavori
     status
   } = vehicle;
 
+  const defaultFallback = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';
   const mainImage = images && images.length > 0
-    ? images[0]
-    : 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';
+    ? resolveMediaUrl(images[0], defaultFallback)
+    : defaultFallback;
 
   const formatPrice = (val) => {
     return new Intl.NumberFormat('en-IN', {

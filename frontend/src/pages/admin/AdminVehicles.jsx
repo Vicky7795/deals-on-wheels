@@ -7,6 +7,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import ApprovalModal from '../../components/common/ApprovalModal';
 import api from '../../services/api';
+import { resolveMediaUrl } from '../../config';
 import { Car, Search, ClipboardCheck } from 'lucide-react';
 
 const AdminVehicles = ({ pendingOnly = false }) => {
@@ -136,7 +137,7 @@ const AdminVehicles = ({ pendingOnly = false }) => {
                 <td className="px-6 py-4 text-sm font-semibold text-gray-900">
                   <div className="flex items-center gap-3">
                     <img
-                      src={v.images?.[0] || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341'}
+                      src={resolveMediaUrl(v.images?.[0], 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341')}
                       alt={v.title}
                       className="w-12 h-12 object-cover rounded-lg border border-gray-200 flex-shrink-0"
                     />

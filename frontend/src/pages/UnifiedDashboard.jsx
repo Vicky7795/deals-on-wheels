@@ -4,6 +4,7 @@ import DashboardSidebar from '../components/layout/DashboardSidebar';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { resolveMediaUrl } from '../config';
 import {
   Car,
   Search,
@@ -182,7 +183,7 @@ const UnifiedDashboard = () => {
                     <div key={veh._id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
                       <div className="flex items-center gap-3">
                         <img
-                          src={veh.images?.[0] || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80'}
+                          src={resolveMediaUrl(veh.images?.[0], 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80')}
                           alt={veh.title}
                           className="w-12 h-12 object-cover rounded-lg border"
                         />
@@ -221,7 +222,7 @@ const UnifiedDashboard = () => {
                     <div key={ord._id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
                       <div className="flex items-center gap-3">
                         <img
-                          src={ord.vehicleId?.images?.[0] || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80'}
+                          src={resolveMediaUrl(ord.vehicleId?.images?.[0], 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=200&q=80')}
                           alt={ord.vehicleId?.title}
                           className="w-12 h-12 object-cover rounded-lg border"
                         />
